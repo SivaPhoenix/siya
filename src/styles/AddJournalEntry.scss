@@ -81,58 +81,6 @@
 		}
 	}
 
-	.editorToolbar {
-		height: auto;
-		width: 90vw;
-		margin: 0 auto;
-		padding: 0.5rem 1rem;
-		// border-radius: 8px 8px 0 0;
-		border: 3px solid rgba(white, 0.3);
-		background-color: rgba(white, 0.2);
-
-		div {
-			div.rdw-option-wrapper,
-			div.rdw-dropdown-wrapper {
-				background-color: rgba(white, 0.3);
-				border-style: none;
-
-				&.rdw-option-active {
-					background-color: rgba(white, 0.8);
-					border-style: none;
-				}
-			}
-
-			div.rdw-dropdown-wrapper {
-				a.rdw-dropdown-selectedtext {
-					span {
-						color: black;
-					}
-				}
-
-				ul {
-					background-color: #e6ac64;
-					border: 1px solid white;
-					border-radius: 0 0 8px 8px;
-
-					li.rdw-dropdownoption-default {
-						transition: background-color 0.15s ease;
-					}
-
-					li.rdw-dropdownoption-default:hover {
-						background-color: rgba(white, 0.3);
-					}
-
-					li.rdw-dropdownoption-active {
-						background-color: rgba(white, 0.5);
-					}
-				}
-			}
-
-			div.rdw-fontsize-dropdown {
-				padding: 0 0.5rem;
-			}
-		}
-	}
 }
 
 input.titleInput {
@@ -159,7 +107,9 @@ input.titleInput {
 	}
 }
 
-.DraftEditor-root {
+.journalContent {
+	box-sizing: border-box;
+	display: block;
 	min-height: 80vh;
 	width: 90vw;
 	color: black;
@@ -169,37 +119,18 @@ input.titleInput {
 	border-radius: 0 0 8px 8px;
 	padding: 1rem;
 	margin: 0 auto;
-
-	.DraftEditor-editorContainer {
-		// background-color: red;
-		position: relative;
-		height: 100% !important;
-	}
-
-	.public-DraftEditorPlaceholder-root {
-		color: rgba(black, 0.6);
-
-		.public-DraftEditorPlaceholder-inner {
-			margin-top: 1rem;
-		}
-	}
-
-	.public-DraftEditorPlaceholder-hasFocus {
-		color: rgba(black, 0.2) !important;
-	}
+	font: inherit;
+	line-height: 1.5;
+	resize: vertical;
 }
 
 .addNew.view {
-	.editorToolbar {
-		display: none;
-	}
-
 	.titleInput {
 		padding-bottom: 0;
 		color: rgba(black, 0.8);
 	}
 
-	.DraftEditor-root {
+	.journalContent {
 		color: rgba(black, 0.8);
 	}
 }

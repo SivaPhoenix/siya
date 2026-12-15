@@ -124,7 +124,21 @@ export const AuthProvider = ({ children }) => {
     if (!Array.isArray(parsed.journalEntries)) {
       throw new Error("Invalid Siya backup file.");
     }
-    const imported = parsed.journalEntries.map((entry) => ({ [entry.timestamp]: entry }));
+    const imported = parsed.journalEntries.map((entry) => {
+      if (!entry || typeof entry !== "object" || typeof entry.text !== "string") {
+        throw new Error("Invalid journal entry in backup file.");
+      }
+
+      const content = JSON.parse(entry.text);
+      if (
+        content?.entityMap &&
+        Object.values(content.entityMap).some((entity) => entity?.type === "EMBEDDED_LINK")
+      ) {
+        throw new Error("Backups containing embedded iframe content are not supported.");
+      }
+
+      return { [entry.timestamp]: entry };
+    });
     writeEntries(imported);
     setEntries(imported);
     if (parsed.profile && typeof parsed.profile === "object") {

@@ -4,9 +4,7 @@ import "../styles/Notifications.scss";
 
 import homeicon from "../assets/home-icon.png";
 import useArray from "../hooks/useArray";
-import SignInPrompt from "../components/SignInPrompt";
 import { pink } from "../scripts/Misc";
-import { useAuth } from "../contexts/AuthContext";
 
 import { useState, useRef, useEffect } from "react";
 
@@ -24,7 +22,6 @@ import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { CSSTransition } from "react-transition-group";
 
 export default function Main() {
-	const { currentUser } = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
 	//! ----------------  STATE  ----------------
@@ -114,13 +111,6 @@ export default function Main() {
 
 	return (
 		<div className="Main" ref={mainPage}>
-			<SignInPrompt
-				noprompt
-				in={showLogin}
-				closeOverlay={() => setShowLogin(false)}
-				header={"Login"}
-				pushToNotifications={pushToNotifications}
-			/>
 			<header>
 				<div className="nav-wrapper">
 					{/* <div className="grad-bar"></div> */}

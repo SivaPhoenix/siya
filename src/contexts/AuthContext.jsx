@@ -125,7 +125,12 @@ export const AuthProvider = ({ children }) => {
       throw new Error("Invalid Siya backup file.");
     }
     const imported = parsed.journalEntries.map((entry) => {
-      if (!entry || typeof entry !== "object" || typeof entry.text !== "string") {
+      if (
+        !entry ||
+        typeof entry !== "object" ||
+        typeof entry.text !== "string" ||
+        !Number.isFinite(Number(entry.timestamp))
+      ) {
         throw new Error("Invalid journal entry in backup file.");
       }
 

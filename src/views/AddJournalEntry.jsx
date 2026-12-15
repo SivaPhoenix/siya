@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import "../styles/AddJournalEntry.scss";
-import { EditorState, ContentState, RichUtils, convertFromRaw, convertToRaw } from "draft-js";
-// import "draft-js/dist/Draft.css";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { BiTrash } from "react-icons/bi";
 import {
@@ -14,10 +12,9 @@ import {
 	BsEmojiWinkFill,
 	BsEmojiSunglassesFill,
 } from "react-icons/bs";
-import { Editor } from "react-draft-wysiwyg";
-import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
 import { useAuth } from "../contexts/AuthContext";
 import { green, pink, red } from "../scripts/Misc";
+import { deserializeJournalText, serializeJournalText } from "../scripts/journalContent";
 
 import useArray from "../hooks/useArray";
 
@@ -31,7 +28,7 @@ export default function AddJournalEntry() {
 	const [moodsOpen, setMoodsOpen] = useState(false);
 
 	const [title, setTitle] = useState("");
-	const [editorState, setEditorState] = useState(null);
+	const [editorText, setEditorText] = useState("");
 	const [timestamp, setTimestamp] = useState(null);
 	const [selectedMood, setSelectedMood] = useState(4);
 	const [error, setError] = useState(null);
@@ -58,39 +55,6 @@ export default function AddJournalEntry() {
 		addJournalEntryToDatabase,
 		readAndSetJournalEntries,
 	} = useAuth();
-
-	const toolbarOptions = {
-		options: [
-			"inline",
-			"blockType",
-			"fontSize",
-			// "fontFamily",
-			"list",
-			// "textAlign",
-			"colorPicker",
-			"link",
-			// "embedded",
-			"emoji",
-			"image",
-			"remove",
-			"history",
-		],
-		inline: {
-			inDropdown: false,
-			className: undefined,
-			component: undefined,
-			dropdownClassName: undefined,
-			options: ["bold", "italic", "underline", "strikethrough", "superscript", "subscript"],
-		},
-		blockType: {
-			inDropdown: true,
-			options: ["Normal", "H1", "H2", "H3", "H4", "H5", "H6", "Blockquote"],
-		},
-		fontFamily: {
-			// options: ["Jost", "Arial", "Georgia", "Impact", "Tahoma", "Times New Roman", "Verdana"],
-			options: ["Arial"],
-		},
-	};
 
 	useEffect(() => {
 		console.log(Object.values(JOURNAL_ENTRIES.value));
@@ -129,22 +93,13 @@ export default function AddJournalEntry() {
 					setTitle(Object.values(JOURNAL_ENTRIES?.value[index])[0].title);
 					setSelectedMood(Object.values(JOURNAL_ENTRIES?.value[index])[0].mood || 4);
 
-					console.log(JSON.parse(Object.values(JOURNAL_ENTRIES?.value[index])[0].text));
-
-					if (
-						JSON.parse(Object.values(JOURNAL_ENTRIES?.value[index])[0]?.text)[0] && // 👈 null and undefined check
-						Object.keys(JSON.parse(Object.values(JOURNAL_ENTRIES?.value[index])[0]?.text)[0]).length ===
-							0 &&
-						Object.getPrototypeOf(JSON.parse(Object.values(JOURNAL_ENTRIES?.value[index])[0]?.text)[0]) ===
-							Object.prototype
-					) {
-						setEditorState("");
-					} else {
-						setEditorState(
-							EditorState.createWithContent(
-								convertFromRaw(JSON.parse(Object.values(JOURNAL_ENTRIES?.value[index])[0].text))
-							)
+					try {
+						setEditorText(
+							deserializeJournalText(Object.values(JOURNAL_ENTRIES.value[index])[0].text)
 						);
+					} catch (contentError) {
+						console.error("Unable to read journal content.", contentError);
+						setError("This journal entry has invalid content.");
 					}
 				}
 			} else if (entryID[2] === "new") {
@@ -187,14 +142,7 @@ export default function AddJournalEntry() {
 		} else {
 			console.log("I am creating a new entry.");
 		}
-		let jsonText;
-
-		if (editorState) {
-			jsonText = JSON.stringify(convertToRaw(editorState.getCurrentContent()));
-			console.log(jsonText);
-		} else {
-			jsonText = JSON.stringify([{}]);
-		}
+		const jsonText = serializeJournalText(editorText);
 
 		console.table({
 			title: titleInput.current.value,
@@ -327,13 +275,11 @@ export default function AddJournalEntry() {
 								readOnly={mode === "view"}
 							/>
 						</div>
-						<Editor
-							editorState={editorState}
-							toolbarClassName="editorToolbar"
-							wrapperClassName="wrapperClassName"
-							editorClassName="editorClassName"
-							onEditorStateChange={setEditorState}
-							toolbar={toolbarOptions}
+						<textarea
+							className="journalContent"
+							aria-label="Journal entry"
+							value={editorText}
+							onChange={(event) => setEditorText(event.target.value)}
 							placeholder={mode === "view" ? "" : "Type something..."}
 							readOnly={mode === "view"}
 						/>
